@@ -89,6 +89,18 @@ Pre-existing and reused (disclosed):
 * The order-book recordings in `data/recorded/` came from a personal paper-trading recorder that ran Nov 20 – Dec 4.
 * The fair-value formula in `edgelens/model.py` was ported unchanged from that bot.
 
+## Data and provenance
+
+Disclosure for judges and users:
+
+* **Recorded market data (`data/recorded/`)**: the Kalshi and Polymarket top-of-book snapshots (Nov 20 - Dec 4, 2026) and Kalshi settlement records were captured by the author's **earlier, separate paper-trading bot** (a Kalshi 15-minute crypto prediction-market research bot written before this hackathon). They come from public, no-account API reads. They were copied here unmodified so the backtest is reproducible. They were **not** produced during the hackathon.
+* **Pricing model (`edgelens/model.py`)**: the settlement-aware fair-value formula was **ported unchanged from that same earlier bot** (`pbot/model.py`). Its fee model and the Polymarket resolution lookups were rewritten or added here.
+* **Built during the hackathon (Dec 4+)**: the cross-venue calibration and backtest framework, the resolution-basis analysis, the delayed-fill analysis, the train/test signal study, the Jupiter Predict / Forecast / Perps readers, the live scanner, the web terminal, the recorder, the tests and the docs.
+* **Live recordings (`data/live/`)**: one scan per minute from the EdgeLens recorder, started Dec 4.
+* **Official results**: Polymarket resolutions and Chainlink `priceToBeat`/`finalPrice` values come from Polymarket's public Gamma API (`data/pm_results.json`).
+* **Open source / third parties**: Python standard library only. Data comes from the public APIs of Kalshi, Polymarket, Jupiter and Coinbase. Use of those APIs is subject to their terms.
+* **No private data**: the repo contains no keys, tokens, wallets or personal data (checked with a secrets scan before publishing).
+
 ## License
 
-MIT (proposed).
+MIT. See [LICENSE](LICENSE).

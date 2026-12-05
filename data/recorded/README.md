@@ -1,0 +1,1 @@
+Public order-book snapshots (Kalshi `kalshi_*.jsonl.gz`, Polymarket `pm_*.jsonl.gz`) and Kalshi settlements recorded Nov 20 - Dec 4 2026 by the author's earlier paper-trading bot. See "Data and provenance" in the top-level README.
