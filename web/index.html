@@ -30,7 +30,7 @@ h2{font-size:15px;margin:0 0 10px}small{color:var(--mute)}code{color:var(--sol)}
 <small id="bison"></small></div>
 
 <div class="card w6"><h2>Reliability at 5 minutes to close</h2><svg id="rel" viewBox="0 0 360 310" width="100%"></svg>
-<small>Dots on the diagonal = honest probabilities. <span style="color:#9945ff">■</span> Kalshi <span style="color:#14f195">■</span> Polymarket <span style="color:#ffc857">■</span> model</small></div>
+<small>Dots on the diagonal = well-calibrated implied probabilities. <span style="color:#9945ff">■</span> Kalshi <span style="color:#14f195">■</span> Polymarket <span style="color:#ffc857">■</span> model</small></div>
 <div class="card w6"><h2>Who is sharper? Brier score on the same windows</h2><table id="h2h"><thead><tr><th>time to close</th><th>n</th><th>Kalshi</th><th>Polymarket</th><th>mean |gap|</th></tr></thead><tbody></tbody></table>
 <small>Lower is better. Polymarket (the book Jupiter Predict routes to) is sharper early; Kalshi is sharper in the last minute.</small></div>
 
@@ -60,6 +60,6 @@ async function bt(){const o=await (await fetch('/api/backtest')).json();
 async function live(){try{const s=await (await fetch('/api/scan')).json();$('#clock').textContent='live · '+s.time_et;$('#lat').textContent=`fetched in ${s.latency_s}s`;
  $('#live tbody').innerHTML=s.rows.map(r=>{const p=r.jup_perps||{};const sig=(r.signals||[]).map(x=>x.type==='pm_leads_kalshi'?`<span class="pill p-s">${x.action} (+${(x.edge*100).toFixed(1)}¢)</span>`:`<span class="pill p-w">apparent lock ${x.legs} @ ${x.cost} · mirage risk</span>`).join('<br>');
   return `<tr><td>${r.asset}</td><td>${r.tau_s??'–'}s</td><td>${f(r.k_mid)}</td><td>${f(r.jp_mid)}</td><td>${f(r.clob_mid)}</td><td>${f(r.model_p_up)}</td><td>${f(r.gap_jp_minus_kalshi)}</td><td>${p.long_borrow_pct_hr!=null?p.long_borrow_pct_hr+' / '+p.short_borrow_pct_hr:'–'}</td><td>${sig||'<small>none</small>'}</td></tr>`}).join('');
- $('#bison').textContent=`Jupiter Forecast (Solana-native BisonFi outcome tokens) live up/down markets right now: ${s.jupiter_forecast_live.length}. Errors: ${JSON.stringify(s.errors)}`;}catch(e){$('#clock').textContent='live scan error: '+e}}
+ $('#bison').textContent=`Jupiter Forecast (BisonFi): ${s.jupiter_forecast_live.length} live up/down markets listed (title, close, market PDA; prices are on-chain only and not in the gap math). Errors: ${JSON.stringify(s.errors)}`;}catch(e){$('#clock').textContent='live scan error: '+e}}
 bt();live();setInterval(live,15000);
 </script></body></html>
