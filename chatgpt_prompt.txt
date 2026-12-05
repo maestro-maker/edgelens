@@ -52,8 +52,8 @@ Built Dec 4 onward for this hackathon: the cross-venue calibration and backtest 
 Reused and disclosed: the recorded Nov 20 - Dec 4 order-book data and the fair-value formula (edgelens/model.py) come from the author's earlier, separate paper-trading bot. See "Data and provenance" in the README.
 
 ## Links (fill in before submitting)
-- GitHub (public, MIT): https://github.com/<ACCOUNT>/edgelens   <-- TODO
-- Pitch video (about 2 min, media/demo.mp4, upload to YouTube or Loom; the site allows up to 3 min): <VIDEO_URL>   <-- TODO
+- GitHub (public, MIT): https://github.com/maestro-maker/edgelens
+- Pitch video (about 2 min, media/demo.mp4, upload to YouTube or Loom; the site allows up to 3 min): https://github.com/maestro-maker/edgelens/blob/main/media/demo.mp4
 - Live demo: none (runs locally with one command)
 
 ## Team
