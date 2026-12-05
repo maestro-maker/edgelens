@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EdgeLens: cross-venue prediction-market edge scanner</title>
+<style>
+:root{--bg:#0b0f14;--panel:#121923;--ink:#e6edf3;--mute:#8b98a5;--line:#223041;--sol:#14f195;--pur:#9945ff;--red:#ff6b6b;--amb:#ffc857}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+h1{margin:0;font-size:22px}h1 span{background:linear-gradient(90deg,var(--pur),var(--sol));-webkit-background-clip:text;color:transparent}
+.sub{color:var(--mute)}main{padding:20px 28px;display:grid;gap:18px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.k{grid-column:span 3}.w6{grid-column:span 6}.w12{grid-column:span 12}
+@media(max-width:1000px){.k,.w6{grid-column:span 12}}
+.big{font-size:28px;font-weight:600}.good{color:var(--sol)}.bad{color:var(--red)}.warn{color:var(--amb)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}th{color:var(--mute);font-weight:500}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;margin:1px 0}.p-s{background:#14f19522;color:var(--sol)}.p-w{background:#ffc85722;color:var(--amb)}
+h2{font-size:15px;margin:0 0 10px}small{color:var(--mute)}code{color:var(--sol)}
+</style></head><body>
+<header><div><h1><span>EdgeLens</span> · prediction-market edge scanner</h1>
+<div class="sub">Kalshi vs Polymarket-on-Solana (Jupiter Predict) vs fair-value model · backtested calibration · read-only, no wallet</div></div>
+<div class="sub" id="clock">loading…</div></header>
+<main>
+<div class="card k"><div class="sub">Matched 15m windows backtested</div><div class="big" id="k1">–</div><small id="k1s"></small></div>
+<div class="card k"><div class="sub">Venues settle differently</div><div class="big warn" id="k2">–</div><small>CF BRTI vs Chainlink TWAP: basis risk on "arbs"</small></div>
+<div class="card k"><div class="sub">Apparent arb → after 3-6s delay</div><div class="big" id="k3">–</div><small id="k3s"></small></div>
+<div class="card k"><div class="sub">Best out-of-sample signal (test ROI)</div><div class="big good" id="k4">–</div><small id="k4s"></small></div>
+
+<div class="card w12"><h2>Live scan <small id="lat"></small></h2>
+<table id="live"><thead><tr><th>asset</th><th>t-close</th><th>Kalshi mid</th><th>Jupiter Predict mid</th><th>Polymarket CLOB mid</th><th>model P(up)</th><th>gap (JP−K)</th><th>Jup Perps borrow L/S %/h</th><th>signals (paper)</th></tr></thead><tbody></tbody></table>
+<small id="bison"></small></div>
+
+<div class="card w6"><h2>Reliability at 5 minutes to close</h2><svg id="rel" viewBox="0 0 360 310" width="100%"></svg>
+<small>Dots on the diagonal = honest probabilities. <span style="color:#9945ff">■</span> Kalshi <span style="color:#14f195">■</span> Polymarket <span style="color:#ffc857">■</span> model</small></div>
+<div class="card w6"><h2>Who is sharper? Brier score on the same windows</h2><table id="h2h"><thead><tr><th>time to close</th><th>n</th><th>Kalshi</th><th>Polymarket</th><th>mean |gap|</th></tr></thead><tbody></tbody></table>
+<small>Lower is better. Polymarket (the book Jupiter Predict routes to) is sharper early; Kalshi is sharper in the last minute.</small></div>
+
+<div class="card w12"><h2>Signal backtest: decide on a snapshot, fill 3-6s later, fees in. Threshold chosen on Nov 20-28, tested on Dec 2-4.</h2>
+<table id="strat"><thead><tr><th>strategy</th><th>window</th><th>threshold</th><th>train n</th><th>train ROI</th><th>test n</th><th>test ROI</th><th>test win</th><th>t</th></tr></thead><tbody></tbody></table>
+<small>Paper research only. Many cells were tried, so treat single wins with suspicion; only rows consistent across both halves count.</small></div>
+</main>
+<script>
+const $=s=>document.querySelector(s), f=(x,d=3)=>x==null?'–':(+x).toFixed(d), pc=x=>x==null?'–':((x>=0?'+':'')+(x*100).toFixed(1)+'%');
+async function bt(){const o=await (await fetch('/api/backtest')).json();
+ $('#k1').textContent=o.data.matched_windows_both_resolved.toLocaleString();$('#k1s').textContent=`${o.data.first_close_et} → ${o.data.last_close_et} ET · BTC ETH SOL XRP`;
+ const b=o.resolution_basis;$('#k2').textContent=(b.rate*100).toFixed(2)+'%';
+ const a=o.cross_venue_arb.all;$('#k3').innerHTML=`<span class="good">${(a.apparent_edge_per_pair*100).toFixed(1)}¢</span> → <span class="bad">${(a.delayed_fill_pnl_per_pair*100).toFixed(1)}¢</span>`;
+ $('#k3s').textContent=`${a.markets} apparent locks; only ${(a.still_arb_after_delay_pct*100).toFixed(0)}% survive`;
+ const s=o.strategies['pm_leads_kalshi | early(600-180s)'];$('#k4').textContent=pc(s.test.roi_on_cost);$('#k4s').textContent=`Polymarket leads Kalshi · n=${s.test.n} · train ${pc(s.train.roi_on_cost)}`;
+ $('#h2h tbody').innerHTML=Object.entries(o.head_to_head).map(([t,v])=>`<tr><td>${t}s</td><td>${v.n}</td><td class="${v.kalshi_brier<v.polymarket_brier?'good':''}">${v.kalshi_brier}</td><td class="${v.polymarket_brier<v.kalshi_brier?'good':''}">${v.polymarket_brier}</td><td>${v.mean_abs_gap}</td></tr>`).join('');
+ $('#strat tbody').innerHTML=Object.entries(o.strategies).map(([k,v])=>{const [n,w]=k.split(' | '),tr=v.train||{},te=v.test||{};const ok=(tr.roi_on_cost>0&&te.roi_on_cost>0&&tr.n>=30&&te.n>=30);
+  return `<tr><td>${n} ${ok?'<span class="pill p-s">consistent</span>':''}</td><td>${w}</td><td>${v.chosen_threshold}</td><td>${tr.n??'–'}</td><td class="${tr.roi_on_cost>0?'good':'bad'}">${pc(tr.roi_on_cost)}</td><td>${te.n??'–'}</td><td class="${te.roi_on_cost>0?'good':'bad'}">${pc(te.roi_on_cost)}</td><td>${te.win_rate==null?'–':(te.win_rate*100).toFixed(0)+'%'}</td><td>${te.t_stat??'–'}</td></tr>`}).join('');
+ // reliability
+ const svg=$('#rel'),W=300,H=260,x0=40,y0=10,X=p=>x0+p*W,Y=p=>y0+H-p*H;let g=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="none" stroke="#223041"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="#8b98a5" stroke-dasharray="4 4"/>`;
+ for(const t of [0,.5,1])g+=`<text x="${X(t)}" y="${y0+H+16}" fill="#8b98a5" font-size="11" text-anchor="middle">${t}</text><text x="${x0-6}" y="${Y(t)+4}" fill="#8b98a5" font-size="11" text-anchor="end">${t}</text>`;
+ const series=[['kalshi_mid','#9945ff'],['polymarket_mid','#14f195'],['model_vs_kalshi','#ffc857']];
+ for(const [src,c] of series){const r=(o.calibration[src]||{})['300'];if(!r)continue;
+  g+=`<polyline fill="none" stroke="${c}" stroke-width="1.5" points="${r.reliability.map(b=>X(b.avg_p)+','+Y(b.hit)).join(' ')}"/>`;
+  g+=r.reliability.map(b=>`<circle cx="${X(b.avg_p)}" cy="${Y(b.hit)}" r="${Math.max(2.5,Math.sqrt(b.n)/1.6)}" fill="${c}" fill-opacity=".6"><title>${src} ${b.bin}: n=${b.n} avg p=${b.avg_p} hit=${b.hit}</title></circle>`).join('');}
+ svg.innerHTML=g+`<text x="${x0+W/2}" y="${y0+H+30}" fill="#8b98a5" font-size="11" text-anchor="middle">quoted probability → realized frequency</text>`;}
+async function live(){try{const s=await (await fetch('/api/scan')).json();$('#clock').textContent='live · '+s.time_et;$('#lat').textContent=`fetched in ${s.latency_s}s`;
+ $('#live tbody').innerHTML=s.rows.map(r=>{const p=r.jup_perps||{};const sig=(r.signals||[]).map(x=>x.type==='pm_leads_kalshi'?`<span class="pill p-s">${x.action} (+${(x.edge*100).toFixed(1)}¢)</span>`:`<span class="pill p-w">apparent lock ${x.legs} @ ${x.cost} · mirage risk</span>`).join('<br>');
+  return `<tr><td>${r.asset}</td><td>${r.tau_s??'–'}s</td><td>${f(r.k_mid)}</td><td>${f(r.jp_mid)}</td><td>${f(r.clob_mid)}</td><td>${f(r.model_p_up)}</td><td>${f(r.gap_jp_minus_kalshi)}</td><td>${p.long_borrow_pct_hr!=null?p.long_borrow_pct_hr+' / '+p.short_borrow_pct_hr:'–'}</td><td>${sig||'<small>none</small>'}</td></tr>`}).join('');
+ $('#bison').textContent=`Jupiter Forecast (Solana-native BisonFi outcome tokens) live up/down markets right now: ${s.jupiter_forecast_live.length}. Errors: ${JSON.stringify(s.errors)}`;}catch(e){$('#clock').textContent='live scan error: '+e}}
+bt();live();setInterval(live,15000);
+</script></body></html>

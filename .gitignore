@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+data/live/*.pid
+data/live/STOP
+data/live/recorder.err
