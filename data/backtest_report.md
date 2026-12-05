@@ -1,6 +1,6 @@
 # EdgeLens backtest report
 
-Generated 2026-12-04 19:13:23 ET. Data: 72,979 Kalshi + 78,339 Polymarket top-of-book snapshots, 1,228 matched 15-minute windows (BTC/ETH/SOL/XRP) with official results on both venues, closes 2026-11-20 02:45 to 2026-12-04 19:00 ET. train = closes before 2026-12-01 ET (Nov 20-28 recordings), test = Dec 2-4.
+Generated 2026-12-05 07:51:51 ET. Data: 72,979 Kalshi + 78,339 Polymarket top-of-book snapshots, 1,228 matched 15-minute windows (BTC/ETH/SOL/XRP) with official results on both venues, closes 2026-11-20 02:45 to 2026-12-04 19:00 ET. train = closes before 2026-12-01 ET (Nov 20-28 recordings), test = Dec 2-4.
 
 ## 1. Calibration (Brier score, lower is better; same windows on both venues)
 

@@ -6,6 +6,8 @@
 
 ![EdgeLens terminal](media/terminal.png)
 
+Demo video (about 2 min): [`media/demo.mp4`](media/demo.mp4). Script: [`DEMO_SCRIPT.md`](DEMO_SCRIPT.md). Rebuild it with `python3 tools/make_demo_video.py` (needs ffmpeg, Pillow and headless Chrome; the web terminal must be running).
+
 ## Why
 
 Fifteen-minute crypto up/down markets now trade on several venues at once: Kalshi, Polymarket (reachable on Solana via Jupiter Predict), and on-chain Solana outcome-token markets (Jupiter Forecast / BisonFi). Traders see the same question priced differently and assume there is free money. EdgeLens answers three questions with data:

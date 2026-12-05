@@ -3,3 +3,4 @@ __pycache__/
 data/live/*.pid
 data/live/STOP
 data/live/recorder.err
+media/work/
