@@ -70,6 +70,8 @@ def kalshi_15m():
     for a in ASSETS:
         try:
             ms = get_json(f"{KALSHI}/markets?series_ticker=KX{a}15M&status=open&limit=10", timeout=8).get("markets", [])
+            now_iso = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(time.time() + 2))
+            ms = [x for x in ms if x["close_time"][:19] > now_iso]   # skip a window that just closed but is still listed 'open'
             if not ms: continue
             m = min(ms, key=lambda x: x["close_time"])
             ob = get_json(f"{KALSHI}/markets/{m['ticker']}/orderbook?depth=5", timeout=8).get("orderbook_fp") or {}
